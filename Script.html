@@ -1,0 +1,200 @@
+<script>
+'use strict';
+
+/* ============================================================
+   Hiring Pipeline — Script.html
+   Renders the payload from getDashboard() (Code.gs). All numbers
+   are computed server-side in Logic.gs; this file only draws.
+   For local preview, define window.MOCK_PAYLOAD before this file.
+   ============================================================ */
+
+var ALERT_LABEL = {
+  red:   'Start search now',
+  amber: 'Search starts soon',
+  green: 'On track'
+};
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function relDays(n, noun) {
+  if (n === 0) return noun + ' today';
+  if (n < 0)  return Math.abs(n) + (Math.abs(n) === 1 ? ' day' : ' days') + ' overdue';
+  return 'in ' + n + (n === 1 ? ' day' : ' days');
+}
+
+function pill(alert) {
+  return '<span class="pill ' + alert + '"><span class="pill-dot"></span>' +
+         esc(ALERT_LABEL[alert] || alert) + '</span>';
+}
+
+/* ---- Sections ---------------------------------------------------- */
+
+function headerHtml(d) {
+  return (
+    '<div class="top">' +
+      '<div class="scp-lockup">' +
+        '<span class="scp-lockup__top"><span class="scp-lockup__mark">.scp</span><span class="scp-lockup__dot"></span></span>' +
+        '<span class="scp-lockup__bar"></span>' +
+        '<span class="scp-lockup__wordmark">Science Programming</span>' +
+      '</div>' +
+      '<div class="asof">As of ' + esc(d.asOf) + '</div>' +
+    '</div>' +
+    '<span class="scp-tick"></span>' +
+    '<div class="eyebrow">Param Science &mdash; Programming Team</div>' +
+    '<h1>Hiring pipeline</h1>' +
+    '<p class="lede">Every upcoming exit, and when its replacement search must begin. ' +
+    'A search starts ' + d.settings.searchLeadDays + ' days before a last working day &mdash; ' +
+    'one month for HR to hire, two weeks of overlap for knowledge transfer.</p>'
+  );
+}
+
+function statsHtml(d) {
+  var s = d.summary;
+  function card(label, value, cls, caption) {
+    return '<div class="stat"><div class="stat-label">' + label + '</div>' +
+           '<div class="stat-value ' + cls + '">' + value + '</div>' +
+           '<div class="stat-caption">' + caption + '</div></div>';
+  }
+  return '<div class="stats">' +
+    card('Start search now', s.redCount, s.redCount > 0 ? 'red' : '',
+         s.redCount > 0 ? 'The search-start date has arrived or passed.' : 'Nothing is overdue.') +
+    card('Starting soon', s.amberCount, s.amberCount > 0 ? 'amber' : '',
+         'Search begins within ' + d.settings.amberWindowDays + ' days.') +
+    card('Exits &mdash; next ' + d.settings.exitWindowDays + ' days', s.exitsWindow, '',
+         'Confirmed departures in the window.') +
+    card('In probation', s.probationCount, '',
+         'Zero notice runway &mdash; higher attrition risk.') +
+    '</div>';
+}
+
+function sectionHead(title) {
+  return '<div class="section-head"><span class="section-title">' + title +
+         '</span><span class="section-rule"></span></div>';
+}
+
+function hireNextHtml(d) {
+  var html = '<div class="section">' + sectionHead('Who to hire next');
+  if (!d.hireNext.length) {
+    html += '<div class="hire-table-wrap"><div class="empty-state">' +
+      'No exits predicted. When a notice lands or a term end is confirmed, it appears here.' +
+      '</div></div></div>';
+    return html;
+  }
+  var rows = d.hireNext.map(function(p) {
+    return '<tr>' +
+      '<td>' + pill(p.alert) + '</td>' +
+      '<td class="cell-name">' + esc(p.name) +
+        '<span class="cell-sub">' + esc(p.centre) + (p.role ? ' &middot; ' + esc(p.role) : '') + '</span></td>' +
+      '<td>' + esc(p.type) + '</td>' +
+      '<td class="cell-date">' + esc(p.searchBy) +
+        '<span class="date-rel">' + esc(relDays(p.daysUntilSearch, 'starts')) + '</span></td>' +
+      '<td class="cell-date">' + esc(p.lwd) +
+        '<span class="date-rel">' + esc(relDays(p.daysUntilExit, 'leaves')) + '</span></td>' +
+      '</tr>';
+  }).join('');
+  html += '<div class="hire-table-wrap"><table class="hire">' +
+    '<thead><tr><th>Status</th><th>Person</th><th>Type</th>' +
+    '<th>Start search by</th><th>Last working day</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table></div></div>';
+  return html;
+}
+
+function centresHtml(d) {
+  var cards = d.centres.map(function(c) {
+    var rows = c.rows.map(function(r) {
+      var gap = r.stillToHire > 0
+        ? '<span class="crow-gap open">' + r.stillToHire + ' to hire</span>'
+        : '<span class="crow-gap done">Done</span>';
+      return '<div class="centre-row">' +
+        '<div><span class="crow-type">' + esc(r.type) + '</span>' +
+        '<span class="crow-meta">' + r.hiredSince + ' of ' + r.required +
+        ' agreed hires made since ' + esc(r.setOn) + '</span></div>' +
+        '<div class="crow-count">' + r.active + '<small>active</small></div>' +
+        gap + '</div>';
+    }).join('');
+    return '<div class="centre-card">' +
+      '<div class="centre-head"><span class="centre-name">' + esc(c.name) + '</span>' +
+      '<span class="centre-meta">' + c.activeTotal + ' active &middot; ' +
+      c.exitsWindow + ' leaving in ' + d.settings.exitWindowDays + ' days</span></div>' +
+      '<div class="centre-rows">' + rows + '</div></div>';
+  }).join('');
+  return '<div class="section">' + sectionHead('Headcount and agreed hires') +
+         '<div class="centres">' + cards + '</div></div>';
+}
+
+function watchHtml(d) {
+  function card(title, sub, rowsHtml, emptyText) {
+    return '<div class="watch-card"><div class="watch-title">' + title + '</div>' +
+      '<div class="watch-sub">' + sub + '</div>' +
+      (rowsHtml || '<div class="watch-empty">' + emptyText + '</div>') + '</div>';
+  }
+
+  var probRows = d.probation.map(function(p) {
+    return '<div class="watch-row"><span class="watch-name">' + esc(p.name) + '</span>' +
+      '<span class="watch-meta">' + esc(p.centre) + (p.role ? ' &middot; ' + esc(p.role) : '') +
+      ' &mdash; confirms ' + esc(p.confirmsOn) + '</span></div>';
+  }).join('');
+
+  var reviewRows = d.internsToReview.map(function(p) {
+    return '<div class="watch-row"><span class="watch-name">' + esc(p.name) + '</span>' +
+      '<span class="watch-meta">' + esc(p.centre) + ' &middot; ' + esc(p.status) +
+      ' &mdash; term ends ' + esc(p.termEnd) +
+      (p.lapsed ? ' &middot; <span class="watch-flag">lapsed</span>' : '') + '</span></div>';
+  }).join('');
+
+  var exitRows = d.recentExits.map(function(p) {
+    return '<div class="watch-row"><span class="watch-name">' + esc(p.name) + '</span>' +
+      '<span class="watch-meta">' + esc(p.centre) + ' &middot; ' + esc(p.type) +
+      ' &mdash; left ' + esc(p.lwd) + '</span></div>';
+  }).join('');
+
+  return '<div class="section">' + sectionHead('Watchlist') + '<div class="watch">' +
+    card('In probation', 'Full-time staff in their first three months. They can leave the same day they resign.',
+         probRows, 'No one is in probation.') +
+    card('Records needing a decision', 'Marked &ldquo;Extension likely&rdquo; or &ldquo;Converting&rdquo; with the term end near &mdash; extend, convert, or confirm the exit.',
+         reviewRows, 'Nothing needs a decision right now.') +
+    card('Recent exits', 'Departures in the last 60 days &mdash; visible so a missed backfill is not silent.',
+         exitRows, 'No exits in the last 60 days.') +
+    '</div></div>';
+}
+
+function footHtml(d) {
+  return '<div class="foot">' +
+    'Data lives in the Roster sheet; new joiners arrive through the form. ' +
+    'Search-start = last working day &minus; ' + d.settings.searchLeadDays + ' days. ' +
+    'A person whose last working day has passed leaves the headcount automatically. ' +
+    'Every rule &mdash; lead time, probation, notice defaults &mdash; is a value on the Settings sheet.' +
+    '</div>';
+}
+
+/* ---- Render ------------------------------------------------------- */
+
+function renderFromPayload(d) {
+  document.getElementById('root').innerHTML =
+    '<div class="page">' +
+    headerHtml(d) + statsHtml(d) + hireNextHtml(d) +
+    centresHtml(d) + watchHtml(d) + footHtml(d) +
+    '</div>';
+}
+
+function renderError(err) {
+  document.getElementById('root').innerHTML =
+    '<div class="boot-state error">The dashboard could not load &mdash; ' +
+    esc(err && err.message ? err.message : err) +
+    '. Try a refresh; if it persists, check the Apps Script executions log.</div>';
+}
+
+/* ---- Boot --------------------------------------------------------- */
+
+if (window.MOCK_PAYLOAD) {
+  renderFromPayload(window.MOCK_PAYLOAD);
+} else {
+  google.script.run
+    .withSuccessHandler(renderFromPayload)
+    .withFailureHandler(renderError)
+    .getDashboard();
+}
+</script>

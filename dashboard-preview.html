@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hiring Pipeline — preview (mock data)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --scp-cream:      #F5F0EA;
+    --scp-cream-2:    #EDE7DE;
+    --scp-cream-3:    #E2DAC9;
+    --scp-navy:       #1C1B5E;
+    --scp-ink:        #131243;
+    --scp-orange:     #E8521A;
+    --scp-orange-deep:#C73E0A;
+    --scp-charcoal:   #4A4A4A;
+    --scp-charcoal-2: #6B6B6B;
+    --surface:        #FBF8F3;
+    --rule:           rgba(28,27,94,0.12);
+    --shadow-1: 0 1px 0 rgba(28,27,94,0.04), 0 1px 2px rgba(28,27,94,0.06);
+    --shadow-2: 0 1px 0 rgba(28,27,94,0.04), 0 6px 18px rgba(28,27,94,0.08);
+    /* Status palette - warm, matching the KPI dashboard */
+    --status-red:    #9E2B25;
+    --status-amber:  #C4601A;
+    --status-green:  #2E6B47;
+    --status-red-bg:   rgba(158,43,37,0.10);
+    --status-amber-bg: rgba(196,96,26,0.12);
+    --status-green-bg: rgba(46,107,71,0.10);
+    --font-display: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+    --font-body:    'Inter', 'Helvetica Neue', Arial, sans-serif;
+    --ease-std: cubic-bezier(.2,.7,.2,1);
+    --dur-2: 200ms;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--scp-cream); -webkit-font-smoothing: antialiased; }
+  body { font-family: var(--font-body); color: var(--scp-charcoal); }
+
+  .boot-state {
+    min-height: 60vh; display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: var(--scp-charcoal-2);
+  }
+  .boot-state.error { color: var(--status-amber); padding: 0 32px; text-align: center; }
+
+  .page { max-width: 1120px; margin: 0 auto; padding: 36px 32px 72px; }
+
+  /* ---- Header: lockup + as-of ------------------------------------ */
+  .top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 40px; }
+  .scp-lockup { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; }
+  .scp-lockup__top { position: relative; display: inline-block; }
+  .scp-lockup__mark {
+    font-family: var(--font-display); font-size: 38px; font-weight: 800;
+    color: var(--scp-navy); letter-spacing: -0.04em; line-height: 0.9;
+  }
+  .scp-lockup__dot {
+    position: absolute; top: 2px; right: -13px;
+    width: 4px; height: 4px; background: var(--scp-orange); border-radius: 50%;
+  }
+  .scp-lockup__bar { height: 3px; background: var(--scp-orange); border-radius: 1px; margin: 8px 0 6px; width: 56px; }
+  .scp-lockup__wordmark {
+    font-family: var(--font-display); font-size: 6px; font-weight: 700;
+    color: var(--scp-charcoal); text-transform: uppercase;
+    letter-spacing: 0.32em; text-indent: 0.32em;
+  }
+  .asof {
+    font-family: var(--font-display); font-weight: 600; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.16em; color: var(--scp-charcoal-2);
+    padding-top: 8px; text-align: right;
+  }
+
+  /* ---- Page head -------------------------------------------------- */
+  .scp-tick { display: block; width: 56px; height: 4px; background: var(--scp-orange); border-radius: 2px; margin-bottom: 14px; }
+  .eyebrow {
+    font-family: var(--font-display); font-weight: 600; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.16em; color: var(--scp-charcoal-2); margin-bottom: 8px;
+  }
+  h1 {
+    font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 3.2vw, 36px);
+    color: var(--scp-navy); margin: 0 0 10px; letter-spacing: -0.012em;
+  }
+  .lede { font-size: 15px; color: var(--scp-charcoal); max-width: 640px; margin: 0 0 36px; line-height: 1.55; }
+
+  /* ---- Stat cards -------------------------------------------------- */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 48px; }
+  .stat {
+    background: var(--surface); border-radius: 8px; box-shadow: var(--shadow-1);
+    padding: 20px 22px 18px; transition: box-shadow var(--dur-2) var(--ease-std);
+  }
+  .stat:hover { box-shadow: var(--shadow-2); }
+  .stat-label {
+    font-family: var(--font-display); font-weight: 700; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.16em; color: var(--scp-charcoal-2);
+    margin-bottom: 10px; line-height: 1.5;
+  }
+  .stat-value {
+    font-family: var(--font-display); font-weight: 800; font-size: 40px;
+    color: var(--scp-navy); line-height: 1; letter-spacing: -0.02em;
+  }
+  .stat-value.red   { color: var(--status-red); }
+  .stat-value.amber { color: var(--status-amber); }
+  .stat-caption { font-size: 12px; color: var(--scp-charcoal-2); margin-top: 8px; line-height: 1.45; }
+
+  /* ---- Sections ---------------------------------------------------- */
+  .section { margin-bottom: 48px; }
+  .section-head { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+  .section-title {
+    font-family: var(--font-display); font-weight: 700; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.16em; color: var(--scp-charcoal-2);
+    white-space: nowrap;
+  }
+  .section-rule { flex: 1; height: 1px; background: var(--rule); }
+
+  /* ---- Hire-next table --------------------------------------------- */
+  .hire-table-wrap { background: var(--surface); border-radius: 8px; box-shadow: var(--shadow-1); overflow: hidden; }
+  table.hire { width: 100%; border-collapse: collapse; }
+  table.hire th {
+    font-family: var(--font-display); font-weight: 700; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.14em; color: var(--scp-charcoal-2);
+    text-align: left; padding: 14px 18px 10px; border-bottom: 1px solid var(--scp-cream-3);
+  }
+  table.hire td { padding: 13px 18px; border-bottom: 1px solid var(--rule); font-size: 14px; vertical-align: middle; }
+  table.hire tr:last-child td { border-bottom: none; }
+  td.cell-name { font-family: var(--font-display); font-weight: 700; color: var(--scp-navy); font-size: 15px; }
+  .cell-sub { display: block; font-family: var(--font-body); font-weight: 400; font-size: 12px; color: var(--scp-charcoal-2); margin-top: 2px; }
+  td.cell-date { white-space: nowrap; color: var(--scp-charcoal); }
+  .date-rel { display: block; font-size: 11.5px; color: var(--scp-charcoal-2); margin-top: 2px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--font-display); font-weight: 700; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.13em;
+    padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+  }
+  .pill-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+  .pill.red   { color: var(--status-red);   background: var(--status-red-bg); }
+  .pill.red   .pill-dot { background: var(--status-red); }
+  .pill.amber { color: var(--status-amber); background: var(--status-amber-bg); }
+  .pill.amber .pill-dot { background: var(--status-amber); }
+  .pill.green { color: var(--status-green); background: var(--status-green-bg); }
+  .pill.green .pill-dot { background: var(--status-green); }
+  .pill.neutral { color: var(--scp-charcoal-2); background: var(--scp-cream-2); }
+  .pill.neutral .pill-dot { background: var(--scp-charcoal-2); }
+
+  /* ---- Centre cards ------------------------------------------------ */
+  .centres { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .centre-card { background: var(--surface); border-radius: 8px; box-shadow: var(--shadow-1); padding: 22px 24px; }
+  .centre-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+  .centre-name { font-family: var(--font-display); font-weight: 700; font-size: 18px; color: var(--scp-navy); }
+  .centre-meta { font-size: 12px; color: var(--scp-charcoal-2); }
+  .centre-rows { margin-top: 14px; }
+  .centre-row {
+    display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center;
+    padding: 11px 0; border-bottom: 1px solid var(--rule);
+  }
+  .centre-row:last-child { border-bottom: none; }
+  .crow-type  { font-family: var(--font-display); font-weight: 600; font-size: 13.5px; color: var(--scp-navy); }
+  .crow-meta  { display: block; font-family: var(--font-body); font-weight: 400; font-size: 11.5px; color: var(--scp-charcoal-2); margin-top: 2px; }
+  .crow-count { font-family: var(--font-display); font-weight: 700; font-size: 15px; color: var(--scp-charcoal); text-align: right; }
+  .crow-count small { display: block; font-family: var(--font-body); font-weight: 400; font-size: 10.5px; color: var(--scp-charcoal-2); letter-spacing: 0.04em; text-transform: uppercase; }
+  .crow-gap {
+    font-family: var(--font-display); font-weight: 700; font-size: 12px;
+    padding: 5px 11px; border-radius: 999px; text-align: center; min-width: 92px;
+  }
+  .crow-gap.open { color: var(--scp-orange-deep); background: rgba(232,82,26,0.10); }
+  .crow-gap.done { color: var(--status-green);    background: var(--status-green-bg); }
+
+  /* ---- Watchlist cards --------------------------------------------- */
+  .watch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .watch-card { background: var(--surface); border-radius: 8px; box-shadow: var(--shadow-1); padding: 20px 22px; }
+  .watch-title { font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--scp-navy); margin-bottom: 4px; }
+  .watch-sub { font-size: 12px; color: var(--scp-charcoal-2); margin-bottom: 14px; line-height: 1.45; }
+  .watch-row { padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: 13px; }
+  .watch-row:last-child { border-bottom: none; }
+  .watch-name { font-family: var(--font-display); font-weight: 700; color: var(--scp-navy); font-size: 13.5px; }
+  .watch-meta { display: block; color: var(--scp-charcoal-2); font-size: 12px; margin-top: 2px; }
+  .watch-flag { color: var(--status-red); font-weight: 700; }
+  .watch-empty { font-size: 13px; color: var(--scp-charcoal-2); font-style: italic; }
+
+  .empty-state { padding: 28px 24px; font-size: 14px; color: var(--scp-charcoal-2); }
+
+  /* ---- Footer ------------------------------------------------------ */
+  .foot { border-top: 1px solid var(--rule); padding-top: 18px; font-size: 12px; color: var(--scp-charcoal-2); line-height: 1.6; max-width: 720px; }
+
+  /* ---- Responsive --------------------------------------------------- */
+  @media (max-width: 880px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .centres, .watch { grid-template-columns: 1fr; }
+    .page { padding: 28px 18px 56px; }
+    table.hire th:nth-child(4), table.hire td:nth-child(4) { display: none; }
+  }
+  @media (max-width: 480px) {
+    .stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-value { font-size: 32px; }
+    table.hire th:nth-child(5), table.hire td:nth-child(5) { display: none; }
+  }
+</style>
+
+</head>
+<body>
+  <div id="root"><div class="boot-state">Loading the pipeline…</div></div>
+  <script>window.MOCK_PAYLOAD = {"asOf": "11 Jun 2026", "settings": {"searchLeadDays": 42, "amberWindowDays": 30, "exitWindowDays": 90}, "summary": {"activeTotal": 19, "exitsWindow": 3, "probationCount": 2, "redCount": 1, "amberCount": 1}, "centres": [{"name": "Jayanagar", "activeTotal": 7, "exitsWindow": 1, "rows": [{"type": "Full-time", "required": 3, "hiredSince": 1, "stillToHire": 2, "active": 3, "setOn": "11 Jun 2026"}, {"type": "Intern", "required": 3, "hiredSince": 0, "stillToHire": 3, "active": 2, "setOn": "11 Jun 2026"}, {"type": "Part-time", "required": 2, "hiredSince": 2, "stillToHire": 0, "active": 2, "setOn": "11 Jun 2026"}]}, {"name": "Whitefield", "activeTotal": 12, "exitsWindow": 2, "rows": [{"type": "Full-time", "required": 5, "hiredSince": 1, "stillToHire": 4, "active": 5, "setOn": "11 Jun 2026"}, {"type": "Intern", "required": 8, "hiredSince": 3, "stillToHire": 5, "active": 6, "setOn": "11 Jun 2026"}, {"type": "Part-time", "required": 4, "hiredSince": 0, "stillToHire": 4, "active": 1, "setOn": "11 Jun 2026"}]}], "hireNext": [{"name": "SAMPLE Meera", "centre": "Whitefield", "type": "Intern", "role": "", "lwd": "1 Jul 2026", "searchBy": "20 May 2026", "alert": "red", "daysUntilSearch": -22, "daysUntilExit": 20}, {"name": "SAMPLE Divya", "centre": "Jayanagar", "type": "Full-time", "role": "Facilitator", "lwd": "1 Aug 2026", "searchBy": "20 Jun 2026", "alert": "amber", "daysUntilSearch": 9, "daysUntilExit": 51}, {"name": "SAMPLE Ravi", "centre": "Whitefield", "type": "Part-time", "role": "Weekend", "lwd": "19 Sep 2026", "searchBy": "8 Aug 2026", "alert": "green", "daysUntilSearch": 58, "daysUntilExit": 100}], "probation": [{"name": "SAMPLE Vikram", "centre": "Whitefield", "role": "Ops", "confirmsOn": "2 Aug 2026"}, {"name": "SAMPLE Nidhi", "centre": "Jayanagar", "role": "Facilitator", "confirmsOn": "15 Jul 2026"}], "internsToReview": [{"name": "SAMPLE Karthik", "centre": "Jayanagar", "status": "Extension likely", "termEnd": "24 Jun 2026", "lapsed": false}], "recentExits": [{"name": "SAMPLE Rohit", "centre": "Whitefield", "type": "Intern", "lwd": "30 May 2026"}], "stillToHireTotal": 18};</script>
+<script>
+'use strict';
+
+/* ============================================================
+   Hiring Pipeline — Script.html
+   Renders the payload from getDashboard() (Code.gs). All numbers
+   are computed server-side in Logic.gs; this file only draws.
+   For local preview, define window.MOCK_PAYLOAD before this file.
+   ============================================================ */
+
+var ALERT_LABEL = {
+  red:   'Start search now',
+  amber: 'Search starts soon',
+  green: 'On track'
+};
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function relDays(n, noun) {
+  if (n === 0) return noun + ' today';
+  if (n < 0)  return Math.abs(n) + (Math.abs(n) === 1 ? ' day' : ' days') + ' overdue';
+  return 'in ' + n + (n === 1 ? ' day' : ' days');
+}
+
+function pill(alert) {
+  return '<span class="pill ' + alert + '"><span class="pill-dot"></span>' +
+         esc(ALERT_LABEL[alert] || alert) + '</span>';
+}
+
+/* ---- Sections ---------------------------------------------------- */
+
+function headerHtml(d) {
+  return (
+    '<div class="top">' +
+      '<div class="scp-lockup">' +
+        '<span class="scp-lockup__top"><span class="scp-lockup__mark">.scp</span><span class="scp-lockup__dot"></span></span>' +
+        '<span class="scp-lockup__bar"></span>' +
+        '<span class="scp-lockup__wordmark">Science Programming</span>' +
+      '</div>' +
+      '<div class="asof">As of ' + esc(d.asOf) + '</div>' +
+    '</div>' +
+    '<span class="scp-tick"></span>' +
+    '<div class="eyebrow">Param Science &mdash; Programming Team</div>' +
+    '<h1>Hiring pipeline</h1>' +
+    '<p class="lede">Every upcoming exit, and when its replacement search must begin. ' +
+    'A search starts ' + d.settings.searchLeadDays + ' days before a last working day &mdash; ' +
+    'one month for HR to hire, two weeks of overlap for knowledge transfer.</p>'
+  );
+}
+
+function statsHtml(d) {
+  var s = d.summary;
+  function card(label, value, cls, caption) {
+    return '<div class="stat"><div class="stat-label">' + label + '</div>' +
+           '<div class="stat-value ' + cls + '">' + value + '</div>' +
+           '<div class="stat-caption">' + caption + '</div></div>';
+  }
+  return '<div class="stats">' +
+    card('Start search now', s.redCount, s.redCount > 0 ? 'red' : '',
+         s.redCount > 0 ? 'The search-start date has arrived or passed.' : 'Nothing is overdue.') +
+    card('Starting soon', s.amberCount, s.amberCount > 0 ? 'amber' : '',
+         'Search begins within ' + d.settings.amberWindowDays + ' days.') +
+    card('Exits &mdash; next ' + d.settings.exitWindowDays + ' days', s.exitsWindow, '',
+         'Confirmed departures in the window.') +
+    card('In probation', s.probationCount, '',
+         'Zero notice runway &mdash; higher attrition risk.') +
+    '</div>';
+}
+
+function sectionHead(title) {
+  return '<div class="section-head"><span class="section-title">' + title +
+         '</span><span class="section-rule"></span></div>';
+}
+
+function hireNextHtml(d) {
+  var html = '<div class="section">' + sectionHead('Who to hire next');
+  if (!d.hireNext.length) {
+    html += '<div class="hire-table-wrap"><div class="empty-state">' +
+      'No exits predicted. When a notice lands or a term end is confirmed, it appears here.' +
+      '</div></div></div>';
+    return html;
+  }
+  var rows = d.hireNext.map(function(p) {
+    return '<tr>' +
+      '<td>' + pill(p.alert) + '</td>' +
+      '<td class="cell-name">' + esc(p.name) +
+        '<span class="cell-sub">' + esc(p.centre) + (p.role ? ' &middot; ' + esc(p.role) : '') + '</span></td>' +
+      '<td>' + esc(p.type) + '</td>' +
+      '<td class="cell-date">' + esc(p.searchBy) +
+        '<span class="date-rel">' + esc(relDays(p.daysUntilSearch, 'starts')) + '</span></td>' +
+      '<td class="cell-date">' + esc(p.lwd) +
+        '<span class="date-rel">' + esc(relDays(p.daysUntilExit, 'leaves')) + '</span></td>' +
+      '</tr>';
+  }).join('');
+  html += '<div class="hire-table-wrap"><table class="hire">' +
+    '<thead><tr><th>Status</th><th>Person</th><th>Type</th>' +
+    '<th>Start search by</th><th>Last working day</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table></div></div>';
+  return html;
+}
+
+function centresHtml(d) {
+  var cards = d.centres.map(function(c) {
+    var rows = c.rows.map(function(r) {
+      var gap = r.stillToHire > 0
+        ? '<span class="crow-gap open">' + r.stillToHire + ' to hire</span>'
+        : '<span class="crow-gap done">Done</span>';
+      return '<div class="centre-row">' +
+        '<div><span class="crow-type">' + esc(r.type) + '</span>' +
+        '<span class="crow-meta">' + r.hiredSince + ' of ' + r.required +
+        ' agreed hires made since ' + esc(r.setOn) + '</span></div>' +
+        '<div class="crow-count">' + r.active + '<small>active</small></div>' +
+        gap + '</div>';
+    }).join('');
+    return '<div class="centre-card">' +
+      '<div class="centre-head"><span class="centre-name">' + esc(c.name) + '</span>' +
+      '<span class="centre-meta">' + c.activeTotal + ' active &middot; ' +
+      c.exitsWindow + ' leaving in ' + d.settings.exitWindowDays + ' days</span></div>' +
+      '<div class="centre-rows">' + rows + '</div></div>';
+  }).join('');
+  return '<div class="section">' + sectionHead('Headcount and agreed hires') +
+         '<div class="centres">' + cards + '</div></div>';
+}
+
+function watchHtml(d) {
+  function card(title, sub, rowsHtml, emptyText) {
+    return '<div class="watch-card"><div class="watch-title">' + title + '</div>' +
+      '<div class="watch-sub">' + sub + '</div>' +
+      (rowsHtml || '<div class="watch-empty">' + emptyText + '</div>') + '</div>';
+  }
+
+  var probRows = d.probation.map(function(p) {
+    return '<div class="watch-row"><span class="watch-name">' + esc(p.name) + '</span>' +
+      '<span class="watch-meta">' + esc(p.centre) + (p.role ? ' &middot; ' + esc(p.role) : '') +
+      ' &mdash; confirms ' + esc(p.confirmsOn) + '</span></div>';
+  }).join('');
+
+  var reviewRows = d.internsToReview.map(function(p) {
+    return '<div class="watch-row"><span class="watch-name">' + esc(p.name) + '</span>' +
+      '<span class="watch-meta">' + esc(p.centre) + ' &middot; ' + esc(p.status) +
+      ' &mdash; term ends ' + esc(p.termEnd) +
+      (p.lapsed ? ' &middot; <span class="watch-flag">lapsed</span>' : '') + '</span></div>';
+  }).join('');
+
+  var exitRows = d.recentExits.map(function(p) {
+    return '<div class="watch-row"><span class="watch-name">' + esc(p.name) + '</span>' +
+      '<span class="watch-meta">' + esc(p.centre) + ' &middot; ' + esc(p.type) +
+      ' &mdash; left ' + esc(p.lwd) + '</span></div>';
+  }).join('');
+
+  return '<div class="section">' + sectionHead('Watchlist') + '<div class="watch">' +
+    card('In probation', 'Full-time staff in their first three months. They can leave the same day they resign.',
+         probRows, 'No one is in probation.') +
+    card('Records needing a decision', 'Marked &ldquo;Extension likely&rdquo; or &ldquo;Converting&rdquo; with the term end near &mdash; extend, convert, or confirm the exit.',
+         reviewRows, 'Nothing needs a decision right now.') +
+    card('Recent exits', 'Departures in the last 60 days &mdash; visible so a missed backfill is not silent.',
+         exitRows, 'No exits in the last 60 days.') +
+    '</div></div>';
+}
+
+function footHtml(d) {
+  return '<div class="foot">' +
+    'Data lives in the Roster sheet; new joiners arrive through the form. ' +
+    'Search-start = last working day &minus; ' + d.settings.searchLeadDays + ' days. ' +
+    'A person whose last working day has passed leaves the headcount automatically. ' +
+    'Every rule &mdash; lead time, probation, notice defaults &mdash; is a value on the Settings sheet.' +
+    '</div>';
+}
+
+/* ---- Render ------------------------------------------------------- */
+
+function renderFromPayload(d) {
+  document.getElementById('root').innerHTML =
+    '<div class="page">' +
+    headerHtml(d) + statsHtml(d) + hireNextHtml(d) +
+    centresHtml(d) + watchHtml(d) + footHtml(d) +
+    '</div>';
+}
+
+function renderError(err) {
+  document.getElementById('root').innerHTML =
+    '<div class="boot-state error">The dashboard could not load &mdash; ' +
+    esc(err && err.message ? err.message : err) +
+    '. Try a refresh; if it persists, check the Apps Script executions log.</div>';
+}
+
+/* ---- Boot --------------------------------------------------------- */
+
+if (window.MOCK_PAYLOAD) {
+  renderFromPayload(window.MOCK_PAYLOAD);
+} else {
+  google.script.run
+    .withSuccessHandler(renderFromPayload)
+    .withFailureHandler(renderError)
+    .getDashboard();
+}
+</script>
+
+</body>
+</html>
